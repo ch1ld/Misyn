@@ -1,0 +1,66 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<beans xmlns="http://www.springframework.org/schema/beans"
+       xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+       xmlns:context="http://www.springframework.org/schema/context"
+       xmlns:tx="http://www.springframework.org/schema/tx"
+       xsi:schemaLocation="
+        http://www.springframework.org/schema/beans
+        http://www.springframework.org/schema/beans/spring-beans.xsd
+        http://www.springframework.org/schema/context
+        http://www.springframework.org/schema/context/spring-context.xsd
+        http://www.springframework.org/schema/tx
+        http://www.springframework.org/schema/tx/spring-tx.xsd">
+
+
+    <!-- 自动扫描包 -->
+    <!-- 让Spring自动找 @Service @Repository 等注解 -->
+    <context:component-scan base-package="com.misyn.chat">
+        <!-- 不扫描Controller -->
+        <context:exclude-filter type="annotation" expression="org.springframework.stereotype.Controller"/>
+    </context:component-scan>
+
+
+    <!-- 数据库连接池（HikariCP） -->
+    <!-- 连接MySQL数据库 -->
+    <bean id="dataSource" class="com.zaxxer.hikari.HikariDataSource" destroy-method="close">
+        <!-- 数据库驱动（MySQL8 必须带 cj） -->
+        <property name="driverClassName" value="com.mysql.cj.jdbc.Driver"/>
+        <!-- 数据库地址 -->
+        <property name="jdbcUrl" value="jdbc:mysql://localhost:3306/misyn_db?useSSL=false&amp;serverTimezone=Asia/Shanghai"/>
+        <!-- 数据库账号 -->
+        <property name="username" value="root"/>
+        <!-- 数据库密码 -->
+        <property name="password" value="123456"/>
+    </bean>
+
+
+    <!-- MyBatis 核心工厂 SqlSessionFactory -->
+    <!-- 作用：整合 MyBatis + Spring -->
+    <bean id="sqlSessionFactory" class="org.mybatis.spring.SqlSessionFactoryBean">
+        <!-- 数据库连接 -->
+        <property name="dataSource" ref="dataSource"/>
+        <!-- 实体类包（自动别名） -->
+        <property name="typeAliasesPackage" value="com.misyn.chat.entity"/>
+        <!-- Mapper XML 文件位置 -->
+        <!--
+        <property name="mapperLocations" value="classpath:mapper/*.xml"/>
+        -->
+    </bean>
+
+
+    <!-- 自动扫描 Mapper 接口 -->
+    <!-- 让Spring自动找到所有Mapper -->
+    <bean class="org.mybatis.spring.mapper.MapperScannerConfigurer">
+        <property name="basePackage" value="com.misyn.chat.mapper"/>
+    </bean>
+
+    <!-- 事务管理器 -->
+    <bean id="transactionManager" class="org.springframework.jdbc.datasource.DataSourceTransactionManager">
+        <property name="dataSource" ref="dataSource"/>
+    </bean>
+
+
+    <!-- 开启注解事务 @Transactional -->
+    <tx:annotation-driven transaction-manager="transactionManager"/>
+
+</beans>
